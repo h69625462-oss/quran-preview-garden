@@ -3,7 +3,6 @@
 - [x] Hadith (except the Forty Nawawi) and all Quran translations read online, stored only by the download button.
 - [x] Illuminated Book: more tafsir and the full six hadith books, online.
 - [ ] Yellow cast: Settings has a correction level (Android). Owner: rebuild, pick a level on the phone, report the web view version shown there.
-- [ ] Owner: decide whether the Illuminated Book should write answers with AI (costs credits per question).
 
 - [x] Phone back button: goes back a page on every press (it used to leave the app after the first exit to the background).
 - [x] Ad consent for Europe (Google's own form before any ad; "Ad privacy choices" in Settings where required); Rate and Share buttons in Settings.
