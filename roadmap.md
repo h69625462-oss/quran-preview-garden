@@ -1,5 +1,6 @@
 # Tasks
 
+- [x] Murattal recitations online with per-surah and download-all buttons; Play fast-follow pack removed.
 - [x] Hadith (except the Forty Nawawi) and all Quran translations read online, stored only by the download button.
 - [x] Illuminated Book: more tafsir and the full six hadith books, online.
 - [ ] Yellow cast: Settings has a correction level (Android). Owner: rebuild, pick a level on the phone, report the web view version shown there.
@@ -21,7 +22,6 @@
 - [x] Keep Android in the app's light colors with fixed 100% WebView text scaling; request native location for Qibla/prayer times and notifications on the reminders screen, with regression tests.
 - [ ] Verify the two native permission prompts and unchanged appearance on a physical Android device — requires installing the rebuilt app on the user's phone.
 - [x] Separate native murattal files into a Google Play fast-follow asset pack and add a bilingual preparation progress dialog; preserve web playback.
-- [ ] Verify actual Google Play download size, automatic delivery, interruption/resume and offline playback on a Play-installed Android release — requires a signed AAB and Google Play internal testing on a device.
 
 - [x] Replace generated quiz banks with the uploaded 1,000 Arabic questions: exactly 250 per category, 5 levels × 5 stages × 10 questions, original difficulty totals, no repeated or omitted questions; verified a full stage and 60-point reward.
 - [x] Move and match quiz button, five levels with 30/40/30 difficulty, playful quiz screens and back navigation, manual-only language, suppress first-launch daily window; verified mobile/desktop, full stage completion, reload and daily return.
@@ -66,6 +66,5 @@
 - [x] Four Quran translations (fr/de/ru/id) read online, with download for offline use.
 - [x] "Free up space" in Settings: delete recitations from the phone and download them again.
 - [x] Point the Illuminated Book answer service and the privacy policy link at this project's published site.
-- [ ] Check "Free up space" (removing and re-downloading the added recitations) on a Play-installed Android release — needs a signed AAB on Google Play.
 - [x] Old phone WebViews (before Chrome 108): sizes with dvh + var() no longer reset the property (home buttons grew to full width); checked in Chromium 101 against current. Colours are pixel-identical there, so the yellow tint on the Oppo Reno3 is still unexplained (display side).
 - [x] Illuminated Book: direct answers for counts of the Quran (verses, letters, words, surahs, parts, one surah); final colour pass on Chromium 101 for 17 pages, images carry no colour profiles.

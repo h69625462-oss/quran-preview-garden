@@ -38,11 +38,10 @@ use the editor.
 - Android builds (`CAPACITOR_BUILD=1`, via `cap:sync`) switch TanStack Start to SPA mode with a prerendered `index.html`, because the APK loads files offline and has no server; web builds stay server-rendered.
 - The AdMob app ID must live in `android/app/src/main/AndroidManifest.xml` (via `@string/admob_app_id`) as well as `capacitor.config.ts`, because Google Mobile Ads crashes at launch without the manifest entry.
 - Illuminated Book answers are composed on the device with no AI or server: `ask-illuminated.ts` ranks the bundled Quran/tafsir/hadith, then quotes matching excerpts from per-verse reference books on jsDelivr (`REFERENCE_BOOKS`); without internet it answers from the bundled texts alone, because the owner wants no dependency on Lovable or Gemini. `illuminated-question.ts` maps dialect words and detects the question kind, which picks the books and the answer's wording; Bukhari, Muslim and the sahih/hasan hadiths of the four Sunan are searched online and held in memory only.
-- Murattal: 24 kbps Opus from a 128 kbps source (low-bitrate re-encodes sound harsh); files over 9 MB are `.part` chunks listed in `SPLIT_MURATTAL`.
+- Murattal and mujawwad stream from mp3quran (CBR 128 kbps, so the media element seeks exactly) and are cached only by a download button; no recitation audio is bundled.
 
 - Only the Forty Nawawi hadith book is bundled; other hadith, tafsir and translations are online, stored only by a download button (owner wants no unrequested downloads).
 - Player auto-advance tags each audio source with its surah number so a stale source from the previous surah is never loaded or played.
-- The murattal player uses the media element's own seeking for Ogg recitations (Ogg pages carry exact positions); the MP3 frame map with blob-slice seeking (`mp3-timeline.ts`) applies only when the loaded file parses as MP3, because VBR MP3 seek tables land up to ~20 s off.
 - Both recitation players use the shared media-clock hook and source identity; derive time from the audio element and seekable ranges, never estimated timers, to prevent drift and stale durations; the hook pins the total once known, because VBR seeks make the browser stretch it near the end.
 - Keep Qibla alignment in a pure angle-comparison helper with hysteresis, and expire missing sensor readings so the light cannot falsely remain green. Compass readings pass through the pure helpers in `compass-filter.ts` (smoothing, steadiness over recent readings, flat-phone check), and the light turns green only on a steady reading from a flat phone, because magnetic interference can point at the Qibla by accident.
 - Keep app wording in the shared Arabic/English language provider, so the choice persists.
@@ -53,7 +52,6 @@ use the editor.
 
 - Build all quiz levels from shared bank templates with explicit per-question difficulty and stage quotas, so content, progression and saved levels use the same rules.
 - Initialize the daily question clock when local progress is first loaded without incrementing the display count, so startup cannot compete with first-run onboarding.
-- Android releases use an AAB with a fast-follow Play Asset Delivery recitations pack; prepare it after the static build and before Capacitor sync so audio is not duplicated in the base download. The prepare script keeps surahs in the base app up to a first-download target (`RECITATION_BASE_TARGET_MB`) and lists them in `base-files.json`, which the app reads to pick base or pack per file. Web assets stay unchanged. Re-query pack locations on each launch because Play can relocate packs.
 
 - Android builds compile JS/CSS for older WebViews (Chrome 79+, minSdk 24 = Android 7), so older phones can run the APK.
 - The phone back button goes back through WebView history and exits the app only when there is no previous page (MainActivity callback).
@@ -69,7 +67,7 @@ use the editor.
 - Online books (tafsir, hadith, translations, history) are fetched through `src/quran/lib/mirror.ts`, which retries the same path in the owner's fork (`MIRROR_OWNER`), so content survives if an upstream repository disappears.
 - Bundled videos are H.264 tagged BT.709 limited range, because untagged video lets each phone decoder guess the color matrix and shift the colors.
 - The Android build runs `scripts/android-css-compat.mjs` on the built stylesheet (color-mix opacity → `hsl(var() / a)`, vh before dvh/svh, a `transform` fallback for translate/scale/rotate), because WebViews older than Chrome 111 drop these and show solid gold surfaces and shifted sizes; keep new CSS features covered there.
-- `prepare-asset-pack.mjs` first copies a newer `.output/public` build into `dist/client` (`syncWebBuild`), because outside Lovable the build writes to `.output/public` while Capacitor's `webDir` stays `dist/client`.
+- `prepare-android-build.mjs` first copies a newer `.output/public` build into `dist/client` (`syncWebBuild`), because outside Lovable the build writes to `.output/public` while Capacitor's `webDir` stays `dist/client`.
 - The Android activity declares `android:colorMode="wideColorGamut"`, so the phone colour-manages the WebView like Chrome instead of stretching its sRGB colours in vivid screen modes (which tints the cream/gold palette yellow without showing in screenshots).
 - Fix the screen yellow cast only with the native WebView filter (`DisplayTonePlugin`, 0 = off), never CSS, so authored colors and sizes stay.
 - `android/app/build.gradle` fails the build when `assets/public` is older than `src/` (`checkWebBuildFresh`), because a skipped `cap:sync` silently ships an old web app.

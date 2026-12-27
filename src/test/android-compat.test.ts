@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error plain build script without type declarations
 import { androidCssCompat } from "../../scripts/android-css-compat.mjs";
 // @ts-expect-error plain build script without type declarations
-import { syncWebBuild } from "../../scripts/prepare-asset-pack.mjs";
+import { syncWebBuild } from "../../scripts/prepare-android-build.mjs";
 
 describe("Android stylesheet for older phone WebViews", () => {
   it("keeps translucent theme colors translucent instead of solid", () => {

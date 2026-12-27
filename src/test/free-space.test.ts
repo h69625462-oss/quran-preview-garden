@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readTranslationVerses, translationUrl } from "@/quran/lib/quran-translation-online";
 import { loadQuranTranslation, loadTranslationStrict } from "@/quran/lib/english-quran";
-import { clearRecitationAssetsPath, isMurattalOnPhone, setBaseRecitationFiles, setRecitationAssetsPath } from "@/quran/lib/recitation-assets";
-import { murattalFileNames } from "@/quran/lib/offline-audio";
+import { getCachedAudioObjectUrl, getRecitationUrl } from "@/quran/lib/offline-audio";
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
@@ -38,17 +37,17 @@ describe("Quran translations read online", () => {
   });
 });
 
-describe("free up space", () => {
-  it("keeps surahs shipped inside the app playable after the added recitations are removed", () => {
-    setBaseRecitationFiles(["1.ogg", "114.ogg"]);
-    setRecitationAssetsPath("/pack");
-    expect(isMurattalOnPhone(murattalFileNames(50))).toBe(true);
-    clearRecitationAssetsPath();
-    expect(isMurattalOnPhone(murattalFileNames(114))).toBe(true);
-    expect(isMurattalOnPhone(murattalFileNames(50))).toBe(false);
-    expect(isMurattalOnPhone(murattalFileNames(2))).toBe(false);
-    setRecitationAssetsPath("/pack");
-    expect(isMurattalOnPhone(murattalFileNames(2))).toBe(true);
-    setBaseRecitationFiles([]);
+describe("murattal recitations online", () => {
+  it("plays from the internet and keeps nothing until the surah is downloaded", async () => {
+    const put = vi.fn();
+    const fetchMock = vi.fn();
+    const caches = { open: async () => ({ keys: async () => [], match: async () => undefined, put }) };
+    vi.stubGlobal("caches", caches);
+    vi.stubGlobal("window", { caches });
+    vi.stubGlobal("fetch", fetchMock);
+    expect(getRecitationUrl("murattal", 2)).toBe("https://server10.mp3quran.net/minsh/002.mp3");
+    expect(await getCachedAudioObjectUrl("murattal", 2)).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
   });
 });

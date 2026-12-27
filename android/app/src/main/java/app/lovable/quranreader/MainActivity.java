@@ -36,7 +36,6 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-        registerPlugin(RecitationAssetsPlugin.class);
         registerPlugin(PrayerWidgetPlugin.class);
         registerPlugin(DisplayTonePlugin.class);
         super.onCreate(savedInstanceState);

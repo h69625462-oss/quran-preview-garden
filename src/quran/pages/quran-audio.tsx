@@ -5,6 +5,8 @@ import { ChevronRight, Heart } from "lucide-react";
 import { useSurahList } from "@/quran/hooks/useSurahList";
 import { useFavorites } from "@/quran/hooks/useFavorites";
 import { Skeleton } from "@/quran/components/ui/skeleton";
+import { OfflineDownloadButton } from "@/quran/components/offline-download-button";
+import { DownloadAllButton } from "@/quran/components/download-all-button";
 
 export default function QuranAudio() {
   const { t: tr, dir: uiDir, language, locale } = useLanguage();
@@ -27,6 +29,8 @@ export default function QuranAudio() {
           <p className="text-muted-foreground text-sm font-sans">{tr("بصوت الشيخ محمد صديق المنشاوي")}</p>
         </div>
       </div>
+
+      <DownloadAllButton type="murattal" numbers={surahs.map((s) => s.number)} />
 
       {/* tabs */}
       <div className="flex gap-2 bg-muted rounded-2xl p-1">
@@ -82,6 +86,8 @@ export default function QuranAudio() {
                   title={isFavorite(surah.number) ? tr("إزالة من المفضلة") : tr("إضافة للمفضلة")}>
                   <Heart className="w-4 h-4" fill={isFavorite(surah.number) ? "currentColor" : "none"} />
                 </button>
+
+                <OfflineDownloadButton type="murattal" number={surah.number} />
 
                 {/* main clickable area */}
                 <Link href={`/quran-audio/${surah.number}`}

@@ -1,60 +1,21 @@
 import { useLanguage } from "@/quran/components/language-provider";
 import { useState } from "react";
 import { Link } from "@/quran/wouter-shim";
-import { ChevronRight, Heart, Download, Check, Loader2 } from "lucide-react";
+import { ChevronRight, Heart } from "lucide-react";
 import { useSurahList } from "@/quran/hooks/useSurahList";
 import { useFavorites } from "@/quran/hooks/useFavorites";
 import { Skeleton } from "@/quran/components/ui/skeleton";
 import { OfflineDownloadButton } from "@/quran/components/offline-download-button";
-import { downloadAllRecitations } from "@/quran/lib/offline-audio";
+import { DownloadAllButton } from "@/quran/components/download-all-button";
 
 export default function QuranTajweed() {
   const { t: tr, dir: uiDir, language, locale } = useLanguage();
   const { surahs, loading, error } = useSurahList();
   const { isFavorite, toggle } = useFavorites();
   const [tab, setTab] = useState<"all" | "favorites">("all");
-  const [allDownload, setAllDownload] = useState<"idle" | "downloading" | "done" | "error">("idle");
-  const [allProgress, setAllProgress] = useState(0);
-  const [allController, setAllController] = useState<AbortController | null>(null);
-
   const displayed = tab === "favorites"
     ? surahs.filter((s) => isFavorite(s.number))
     : surahs;
-
-  async function downloadAll() {
-    if (allDownload === "downloading") {
-      const shouldCancel = window.confirm(
-        tr("تحميل جميع السور قيد التنفيذ.\nهل تريد إلغاء التحميل؟\nاضغط «موافق» للإلغاء أو «إلغاء» لمتابعة التحميل."),
-      );
-      if (shouldCancel) {
-        allController?.abort();
-        setAllController(null);
-        setAllDownload("idle");
-        setAllProgress(0);
-      }
-      return;
-    }
-    if (surahs.length === 0) return;
-    try {
-      setAllDownload("downloading");
-      setAllProgress(0);
-      const controller = new AbortController();
-      setAllController(controller);
-      await downloadAllRecitations("tajweed", surahs.map((s) => s.number), (completed, total) => {
-        setAllProgress(Math.round((completed / total) * 100));
-      }, controller.signal);
-      setAllController(null);
-      setAllDownload("done");
-    } catch (downloadError) {
-      setAllController(null);
-      if (downloadError instanceof DOMException && downloadError.name === "AbortError") {
-        setAllDownload("idle");
-        setAllProgress(0);
-      } else {
-        setAllDownload("error");
-      }
-    }
-  }
 
   return (
     <div className="max-w-2xl mx-auto space-y-4 pb-10" dir={uiDir}>
@@ -68,20 +29,7 @@ export default function QuranTajweed() {
         </div>
       </div>
 
-      <button
-        onClick={downloadAll}
-        disabled={loading}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-sans text-primary hover:bg-primary/10 disabled:opacity-60"
-        data-testid="button-download-all-tajweed-surahs"
-      >
-        {allDownload === "downloading"
-          ? <><Loader2 className="w-4 h-4 animate-spin" /> {tr("جارٍ تحميل السور")}{allProgress}%</>
-          : allDownload === "done"
-            ? <><Check className="w-4 h-4" /> {tr("تم تحميل السور بالكامل")}</>
-            : allDownload === "error"
-              ? <><Download className="w-4 h-4" /> {tr("إعادة تحميل السور")}</>
-              : <><Download className="w-4 h-4" /> {tr("تحميل السور بالكامل للعمل دون إنترنت")}</>}
-      </button>
+      <DownloadAllButton type="tajweed" numbers={surahs.map((s) => s.number)} />
 
       <div className="flex gap-2 bg-muted rounded-2xl p-1">
         <button onClick={() => setTab("all")}

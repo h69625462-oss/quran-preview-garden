@@ -1,5 +1,0 @@
-apply plugin: 'com.android.asset-pack'
-assetPack {
-    packName = "recitations"
-    dynamicDelivery { deliveryType = "fast-follow" }
-}

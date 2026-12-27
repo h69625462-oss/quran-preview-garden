@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "clean:android": "node -e \"for (const d of ['dist', '.output']) require('fs').rmSync(d, { recursive: true, force: true })\"",
-    "build:android": "npm run clean:android && cross-env CAPACITOR_BUILD=1 vite build && node scripts/prepare-asset-pack.mjs",
+    "build:android": "npm run clean:android && cross-env CAPACITOR_BUILD=1 vite build && node scripts/prepare-android-build.mjs",
     "cap:sync": "bun run build:android && cap sync android",
     "cap:open": "cap open android"
   },
