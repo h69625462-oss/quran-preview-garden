@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Download, LoaderCircle, X } from "lucide-react";
 import { useLanguage } from "@/quran/components/language-provider";
 import { Button } from "@/quran/components/ui/button";
-import type { ExtraLanguage } from "@/quran/lib/language";
-import { canSaveTranslations, downloadTranslation, isTranslationSaved, TRANSLATION_EVENT } from "@/quran/lib/quran-translation-online";
+import { canSaveTranslations, downloadTranslation, isTranslationSaved, TRANSLATION_EVENT, type TranslationLanguage } from "@/quran/lib/quran-translation-online";
 
 /** Lets the reader keep the whole Quran translation of the app language on the phone, to read without internet. */
-export function TranslationDownload({ language }: { language: ExtraLanguage }) {
+export function TranslationDownload({ language }: { language: TranslationLanguage }) {
   const { t } = useLanguage();
   const [status, setStatus] = useState<"checking" | "idle" | "downloading" | "saved" | "error" | "unsupported">("checking");
   const [progress, setProgress] = useState(0);

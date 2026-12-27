@@ -24,15 +24,34 @@ async function openHadithCache(url: string): Promise<Cache | null> {
   try { return await window.caches.open(HADITH_CACHE); } catch { return null; }
 }
 
-/** Loads one hadith book. Saving a copy for offline use is best-effort and never blocks reading. */
+/** Whether this book can be read without internet. */
 export async function isHadithBookSaved(url: string): Promise<boolean> {
   if (booksAreBundled() && !isOnlineHadithUrl(url)) return true;
   const cache = await openHadithCache(url);
   try { return !!(await cache?.match(url)); } catch { return false; }
 }
 
-/** `savedOnly` never uses the internet for an online book: it reads the saved copy or fails. */
-export async function loadHadithBook(url: string, savedOnly = false): Promise<any> {
+/** Books read online during this visit, so leaving and reopening one does not fetch it again. Nothing here is stored. */
+const sessionBooks = new Map<string, unknown>();
+
+async function fetchHadithBook(url: string): Promise<Response> {
+  // The compact file of the source first: the same book with less to download.
+  const addresses = isOnlineHadithUrl(url) ? [url.replace(/\.json$/, ".min.json"), url] : [url];
+  for (const address of addresses) {
+    try {
+      const response = await fetchMirrored(address);
+      if (response.ok) return response;
+    } catch { /* try the next address */ }
+  }
+  throw new Error("hadith book unavailable");
+}
+
+/**
+ * `savedOnly` never uses the internet for an online book: it reads the saved copy or fails.
+ * An online book is kept on the phone only when `save` is set, which the download button does.
+ */
+export async function loadHadithBook(url: string, savedOnly = false, save = false): Promise<any> {
+  const online = isOnlineHadithUrl(url);
   const cache = await openHadithCache(url);
   if (cache) {
     try {
@@ -40,24 +59,18 @@ export async function loadHadithBook(url: string, savedOnly = false): Promise<an
       if (hit) return await hit.json();
     } catch { /* fall back to a fresh read */ }
   }
-  if (savedOnly && isOnlineHadithUrl(url)) throw new Error("hadith book not saved");
-  let response: Response | null = null;
-  for (let attempt = 0; attempt < 2 && !response?.ok; attempt++) {
-    try { response = await fetchMirrored(url); } catch { response = null; }
-  }
-  if (!response?.ok) throw new Error("hadith book unavailable");
-  if (isOnlineHadithUrl(url)) {
+  if (savedOnly && online) throw new Error("hadith book not saved");
+  let data = sessionBooks.get(url);
+  if (!data) {
+    const response = await fetchHadithBook(url);
     // Keep only what the reader shows, so the saved copy stays small.
-    const shown = { hadiths: readHadithList(await response.json()).slice(0, HADITH_OFFLINE_LIMIT) };
-    if (cache) {
-      try { await cache.put(url, new Response(JSON.stringify(shown), { headers: { "content-type": "application/json" } })); } catch { /* storage full or unavailable */ }
-    }
-    return shown;
+    data = online ? { hadiths: readHadithList(await response.json()).slice(0, HADITH_OFFLINE_LIMIT) } : await response.json();
+    sessionBooks.set(url, data);
   }
-  if (cache) {
-    try { await cache.put(url, response.clone()); } catch { /* storage full or unavailable */ }
+  if (cache && (save || !online)) {
+    try { await cache.put(url, new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } })); } catch { /* storage full or unavailable */ }
   }
-  return response.json();
+  return data;
 }
 
 interface BookMeta {
@@ -296,7 +309,7 @@ export function HadithReader() {
 
   async function saveHadithsOffline() {
     try {
-      await loadHadithBook(hadithUrl);
+      await loadHadithBook(hadithUrl, false, true);
       setSavedOffline(await isHadithBookSaved(hadithUrl));
     } catch {
       setSavedOffline(false);

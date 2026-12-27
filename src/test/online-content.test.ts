@@ -5,8 +5,8 @@ import { hadithBookUrl, isBundledHadithBook, isBundledHadithEdition } from "@/qu
 import { pickTafsir } from "@/quran/lib/tafsir-online";
 
 describe("hadith books: half inside the app, half online", () => {
-  it("keeps Nawawi, Bukhari and Muslim inside the app in both languages", () => {
-    for (const book of ["ara-nawawi", "ara-bukhari", "ara-muslim"]) {
+  it("keeps only the Forty Nawawi inside the app", () => {
+    for (const book of ["ara-nawawi"]) {
       expect(isBundledHadithBook(book)).toBe(true);
       for (const language of ["ar", "en"] as const) {
         const url = hadithBookUrl(book, language);
@@ -25,12 +25,13 @@ describe("hadith books: half inside the app, half online", () => {
     for (const file of ["fra-bukhari", "rus-muslim", "ind-bukhari", "fra-nawawi"]) expect(existsSync(path.resolve(process.cwd(), `public/data/hadith/${file}.json`))).toBe(false);
   });
 
-  it("reads Abu Dawud and Tirmidhi from the internet and no longer ships them", () => {
-    for (const book of ["ara-abudawud", "ara-tirmidhi"]) {
+  it("reads every other book from the internet and no longer ships it", () => {
+    for (const book of ["ara-bukhari", "ara-muslim", "ara-abudawud", "ara-tirmidhi"]) {
       expect(isBundledHadithBook(book)).toBe(false);
       expect(hadithBookUrl(book, "ar")).toMatch(/^https:\/\/.+\/ara-/);
       expect(hadithBookUrl(book, "en")).toMatch(/^https:\/\/.+\/eng-/);
       expect(existsSync(path.resolve(process.cwd(), `public/data/hadith/${book}.json`))).toBe(false);
+      expect(existsSync(path.resolve(process.cwd(), `public/data/hadith/${book.replace("ara", "eng")}.json`))).toBe(false);
     }
   });
 });

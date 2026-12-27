@@ -3,6 +3,7 @@ import { useLanguage } from "@/quran/components/language-provider";
 import { Link } from "@/quran/wouter-shim";
 import { ChevronRight, ChevronLeft, Share2, ShieldCheck, Star } from "lucide-react";
 import { LanguagePicker } from "@/quran/components/language-picker";
+import { DisplayToneControl } from "@/quran/components/display-tone";
 import { adPrivacyOptionsRequired, showAdPrivacyOptions } from "@/quran/lib/ads";
 import { openStorePage, shareApp } from "@/quran/lib/app-links";
 
@@ -35,6 +36,7 @@ export default function Settings() {
         <span className="font-semibold text-foreground">{pick("لغة التطبيق", "App language")}</span>
         <LanguagePicker />
       </div>
+      <DisplayToneControl />
       <button type="button" onClick={openStorePage} className={ROW} data-testid="button-rate-app">
         {pick("قيّم التطبيق", "Rate the app")}
         <Star className="size-5 text-primary" />

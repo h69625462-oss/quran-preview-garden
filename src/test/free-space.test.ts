@@ -16,12 +16,15 @@ describe("Quran translations read online", () => {
     expect(translationUrl("fr", 2)).toContain("/fra-muhammadhamidul/2.min.json");
     expect(translationUrl("id", 114)).toContain("/ind-indonesianislam/114.min.json");
   });
-  it("shows the English meanings kept in the app when there is no internet and no saved copy", async () => {
+  it("reads English from the internet and keeps nothing until the reader downloads it", async () => {
+    const put = vi.fn();
+    vi.stubGlobal("caches", { open: async () => ({ match: async () => undefined, put }) });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ chapter: [{ verse: 1, text: "Say" }] }))));
+    expect(await loadTranslationStrict("en", 112)).toEqual(["Say"]);
+    expect(put).not.toHaveBeenCalled();
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
     await expect(loadTranslationStrict("de", 112)).rejects.toThrow();
-    const verses = await loadQuranTranslation("de", 112);
-    expect(verses).toHaveLength(4);
-    expect(verses[0]).toMatch(/[a-z]/i);
+    expect(await loadQuranTranslation("de", 112)).toEqual([]);
   });
   it("tries the next address when the source refuses a file", async () => {
     const fetchMock = vi.fn(async () => fetchMock.mock.calls.length === 1 ? new Response("", { status: 403 }) : new Response(JSON.stringify({ chapter: [{ verse: 1, text: "un" }] })));

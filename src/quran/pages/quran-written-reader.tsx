@@ -261,7 +261,7 @@ export default function QuranWrittenReader() {
   const [showTr, setShowTr] = useState(false);
   useEffect(() => { setShowTr(localStorage.getItem(TR_KEY) === "1"); }, []);
   const toggleTr = () => setShowTr((v) => { localStorage.setItem(TR_KEY, v ? "0" : "1"); return !v; });
-  const { data: english } = useQuery({ ...englishSurahOptions(number), enabled: showTr });
+  const { data: english, isError: englishMissing } = useQuery({ ...englishSurahOptions(number), enabled: showTr });
   const translations = showTr && english
     ? Object.fromEntries(english.ayahs.map((a) => [a.number, a.text])) as Record<number, string>
     : null;
@@ -395,6 +395,9 @@ export default function QuranWrittenReader() {
             <span>{tr("الآية")} {(playingAyah).toLocaleString(locale)}</span>
             <button onClick={stopAudio} aria-label={tr("إيقاف")} className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><Square className="w-3.5 h-3.5" /></button>
           </div>
+        )}
+        {showTr && englishMissing && (
+          <p role="status" className="pt-2 text-center font-sans text-xs text-red-600">{tr("تعذّر التنزيل. تحقق من الاتصال وحاول مجددًا.")}</p>
         )}
         {audioError && (
           <p className="pt-2 text-center font-sans text-xs text-red-600">{tr("تعذّر تشغيل التلاوة. تأكد من الاتصال بالإنترنت.")}</p>

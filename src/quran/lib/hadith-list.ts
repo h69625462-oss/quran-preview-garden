@@ -1,6 +1,6 @@
 import { LANGUAGE_INFO, type AppLanguage } from "./language";
-/** Books shipped inside the app, in Arabic and English only. The others, and these books in the other languages, are read online and can be saved for reading without internet. */
-export const BUNDLED_HADITH_BOOKS = ["nawawi", "bukhari", "muslim"];
+/** Only the Forty Nawawi ships inside the app (Arabic and English). Every other book is read online and kept for use without internet only when the reader downloads it. */
+export const BUNDLED_HADITH_BOOKS = ["nawawi"];
 const BUNDLED_HADITH_LANGUAGES = ["ara", "eng"];
 const ONLINE_HADITH_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions";
 

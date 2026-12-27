@@ -20,7 +20,7 @@ export default function QuranEnglish() {
       <Button asChild variant="ghost" size="icon" aria-label={t("العودة للرئيسية")}><Link to="/"><ArrowLeft className={language === "ar" ? "rotate-180" : ""} /></Link></Button>
       <div className="min-w-0"><h1 className="text-2xl font-bold text-primary">{info.quranTitle}</h1><p className="mt-2 text-sm text-muted-foreground">{info.quranSubtitle}</p><p className="mt-1 text-xs text-muted-foreground" dir="ltr">{info.quranSource}</p></div>
     </header>
-    {isExtraLanguage(language) && <TranslationDownload language={language} />}
+    <TranslationDownload language={isExtraLanguage(language) ? language : "en"} />
     <div className="relative"><Search className="absolute start-3 top-3 size-4 text-muted-foreground" aria-hidden="true"/><Input type="search" className="ps-10" aria-label={t("بحث عن سورة")} placeholder={t("اسم السورة أو رقمها…")} value={search} onChange={e => setSearch(e.target.value)} /></div>
     <div className="divide-y divide-border" dir="ltr">
       {visible.map(s => <Link key={s.number} to="/quran-english/$number" params={{ number: String(s.number) }} className="flex min-h-20 items-center gap-4 py-4 hover:bg-muted/30" data-testid={`english-surah-${s.number}`}>

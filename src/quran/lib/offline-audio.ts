@@ -4,13 +4,13 @@ import { isMurattalOnPhone, isNativeRecitationDelivery, localRecitationFile } fr
 export type RecitationType = "murattal" | "tajweed";
 
 const AUDIO_CACHE_NAME = "quran-recitation-audio-v1";
-/** Bundled murattal recitations are Ogg Opus files. */
+/** Bundled murattal recitations are Ogg Opus files (24 kbps mono, encoded from a 128 kbps source). */
 const MURATTAL_EXT = "ogg";
 const MURATTAL_MIME = "audio/ogg";
 
 
 /** Large surahs are bundled as several byte-chunks that are joined at runtime. */
-const SPLIT_MURATTAL: Record<number, number> = { 2: 2 };
+const SPLIT_MURATTAL: Record<number, number> = { 2: 4, 3: 2, 4: 2, 5: 2, 6: 2, 7: 2, 9: 2, 10: 2, 11: 2, 12: 2 };
 
 function getSplitParts(number: number) {
   const count = SPLIT_MURATTAL[number];

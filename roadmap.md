@@ -1,5 +1,10 @@
 # Tasks
 
+- [x] Hadith (except the Forty Nawawi) and all Quran translations read online, stored only by the download button.
+- [x] Illuminated Book: more tafsir and the full six hadith books, online.
+- [ ] Yellow cast: Settings has a correction level (Android). Owner: rebuild, pick a level on the phone, report the web view version shown there.
+- [ ] Owner: decide whether the Illuminated Book should write answers with AI (costs credits per question).
+
 - [x] Phone back button: goes back a page on every press (it used to leave the app after the first exit to the background).
 - [x] Ad consent for Europe (Google's own form before any ad; "Ad privacy choices" in Settings where required); Rate and Share buttons in Settings.
 - [ ] Owner: publish a "European regulations" message in AdMob → Privacy & messaging, otherwise Google has no form to show and European users get no ads. Then check back button, consent form and Rate/Share on a real phone.
@@ -9,7 +14,7 @@
 
 - [x] Smaller app: tafsir (Arabic Al-Muyassar, English Ibn Kathir) read online; "عرض التفسير" in the ayah menu of the written Quran and "Show tafsir" (brief Al-Mukhtasar) in the English Quran; Abu Dawud and Tirmidhi read online with download for offline, Nawawi/Bukhari/Muslim stay in the app.
 - [x] Bundled Bukhari and Muslim files (Arabic and English) trimmed to the 300 hadiths the reader shows.
-- [ ] Recitations: not recompressed — files are already 16 kbps mono, lower would audibly hurt clarity; waits on the user's decision.
+- [x] Recitations re-encoded from a 128 kbps source (Opus 24 kbps) to remove the harsh sound.
 
 - [x] Resume listening/reading, sleep timer, speed, repeat count/segment, memorization page (6th home button), unified search with highlight, notes, share as image, local stats, prayer widget.
 - [ ] Check the home-screen widget, image sharing and lock-screen controls on a real Android phone — needs the rebuilt app.

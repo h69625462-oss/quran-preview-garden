@@ -248,6 +248,8 @@ export const REFERENCE_BOOKS = [
   { id: "qurtubi", edition: "ar-tafseer-al-qurtubi", title: "الجامع لأحكام القرآن للقرطبي", heading: "الأحكام الفقهية" },
   { id: "ibnkathir", edition: "ar-tafsir-ibn-kathir", title: "تفسير ابن كثير", heading: "الروايات والسيرة والتاريخ" },
   { id: "tabari", edition: "ar-tafsir-al-tabari", title: "جامع البيان للطبري", heading: "الآثار والأخبار" },
+  { id: "baghawi", edition: "ar-tafsir-al-baghawi", title: "معالم التنزيل للبغوي", heading: "أقوال السلف" },
+  { id: "wasit", edition: "ar-tafsir-al-wasit", title: "التفسير الوسيط لطنطاوي", heading: "بيان المعنى" },
 ] as const;
 const TAFSIR_MIRRORS = [
   "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir",
@@ -406,13 +408,13 @@ type BookId = (typeof REFERENCE_BOOKS)[number]["id"];
 
 /** Which books are opened for each kind of question, most relevant first. */
 const BOOKS_FOR: Record<QuestionKind, BookId[]> = {
-  ruling: ["qurtubi", "saadi", "ibnkathir"],
-  story: ["ibnkathir", "tabari", "saadi"],
-  virtue: ["saadi", "ibnkathir", "qurtubi"],
-  how: ["qurtubi", "saadi", "ibnkathir"],
-  why: ["saadi", "ibnkathir", "qurtubi"],
-  meaning: ["saadi", "ibnkathir", "tabari"],
-  general: ["saadi", "ibnkathir", "qurtubi"],
+  ruling: ["qurtubi", "saadi", "ibnkathir", "baghawi"],
+  story: ["ibnkathir", "tabari", "saadi", "baghawi"],
+  virtue: ["saadi", "ibnkathir", "qurtubi", "wasit"],
+  how: ["qurtubi", "saadi", "ibnkathir", "wasit"],
+  why: ["saadi", "ibnkathir", "qurtubi", "wasit"],
+  meaning: ["saadi", "ibnkathir", "tabari", "baghawi"],
+  general: ["saadi", "ibnkathir", "qurtubi", "wasit"],
 };
 export function booksFor(kind: QuestionKind) {
   const order = BOOKS_FOR[kind];
@@ -527,44 +529,20 @@ export function composeAnswer(question: string, verses: CorpusEntry[], excerpts:
   return parts.join("\n\n");
 }
 
-const HADITH_BOOKS = [
-  { file: "ara-bukhari", id: "bukhari", title: "صحيح البخاري" },
-  { file: "ara-muslim", id: "muslim", title: "صحيح مسلم" },
+/** Online hadith collections. From the two Sahihs everything is used; from the Sunan only hadiths graded sound. */
+const ONLINE_HADITH_BOOKS = [
+  { file: "ara-bukhari", id: "bukhari", title: "صحيح البخاري", graded: false },
+  { file: "ara-muslim", id: "muslim", title: "صحيح مسلم", graded: false },
+  { file: "ara-abudawud", id: "abudawud", title: "سنن أبي داود", graded: true },
+  { file: "ara-tirmidhi", id: "tirmidhi", title: "جامع الترمذي", graded: true },
+  { file: "ara-nasai", id: "nasai", title: "سنن النسائي", graded: true },
+  { file: "ara-ibnmajah", id: "ibnmajah", title: "سنن ابن ماجه", graded: true },
 ];
-let cachedHadith: IndexedEntry[] | null = null;
-
-async function loadIndex(): Promise<{ quran: IndexedEntry[]; hadith: IndexedEntry[] }> {
-  if (!cachedIndex) {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/illuminated-corpus.json`);
-    if (!response.ok) throw new Error("تعذر تحميل قاعدة النصوص الموثقة.");
-    cachedIndex = ((await response.json()) as CorpusEntry[]).map(indexEntry);
-  }
-  if (!cachedHadith) {
-    const books = await Promise.all(HADITH_BOOKS.map(async (book) => {
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}data/hadith/${book.file}.json`);
-        if (!response.ok) return [];
-        return readHadithList(await response.json()).map((h) => indexEntry({ id: `${book.id}:${h.hadithnumber}`, label: `${book.title}، الحديث ${h.hadithnumber}`, text: h.text }));
-      } catch {
-        return [];
-      }
-    }));
-    cachedHadith = [...cachedIndex.filter((item) => !item.entry.id.startsWith("q")), ...books.flat()];
-  }
-  return { quran: cachedIndex.filter((item) => item.entry.id.startsWith("q")), hadith: cachedHadith };
-}
-
-/** Fiqh hadith collections read online once, then kept on the phone. Only hadiths graded sound are used. */
-const SUNAN_BOOKS = [
-  { file: "ara-abudawud", id: "abudawud", title: "سنن أبي داود" },
-  { file: "ara-tirmidhi", id: "tirmidhi", title: "جامع الترمذي" },
-];
-const SUNAN_MIRRORS = [
+const HADITH_MIRRORS = [
   "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions",
   "https://fastly.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions",
   ...mirrorsOf("https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions").slice(1),
 ];
-const SUNAN_CACHE = "illuminated-sunan-v1";
 const GRADES: Record<string, string> = { Sahih: "صحيح", Hasan: "حسن", "Hasan Sahih": "حسن صحيح" };
 
 /** Keeps the hadiths Al-Albani graded sahih or hasan, each labelled with its book and grade. */
@@ -581,20 +559,36 @@ export function readSunan(data: unknown, book: { id: string; title: string }): C
   return kept;
 }
 
-async function loadSunanBook(book: (typeof SUNAN_BOOKS)[number]): Promise<CorpusEntry[]> {
-  const store = typeof caches === "undefined" ? null : await caches.open(SUNAN_CACHE).catch(() => null);
-  const key = `/illuminated-sunan/${book.id}.json`;
-  const saved = await store?.match(key).catch(() => undefined);
-  if (saved) return (await saved.json()) as CorpusEntry[];
-  for (const base of SUNAN_MIRRORS) {
+/** The search data of one passage, without the second copy of its words a long hadith does not need. */
+function indexHadith(entry: CorpusEntry): IndexedEntry {
+  const { verseWords: _verseWords, ...lean } = indexEntry(entry);
+  return lean;
+}
+
+async function loadIndex(): Promise<{ quran: IndexedEntry[]; bundled: IndexedEntry[] }> {
+  if (!cachedIndex) {
+    const response = await fetch(`${import.meta.env.BASE_URL}data/illuminated-corpus.json`);
+    if (!response.ok) throw new Error("تعذر تحميل قاعدة النصوص الموثقة.");
+    cachedIndex = ((await response.json()) as CorpusEntry[]).map(indexEntry);
+  }
+  if (!cachedNawawi) {
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}data/hadith/ara-nawawi.json`);
+      cachedNawawi = response.ok ? readHadithList(await response.json()).map((h) => indexHadith({ id: `nawawi:${h.hadithnumber}`, label: `الأربعون النووية، الحديث ${h.hadithnumber}`, text: h.text })) : null;
+    } catch { /* tried again with the next question */ }
+  }
+  return { quran: cachedIndex.filter((item) => item.entry.id.startsWith("q")), bundled: [...cachedIndex.filter((item) => !item.entry.id.startsWith("q")), ...(cachedNawawi ?? [])] };
+}
+let cachedNawawi: IndexedEntry[] | null = null;
+
+async function loadOnlineBook(book: (typeof ONLINE_HADITH_BOOKS)[number]): Promise<CorpusEntry[]> {
+  for (const base of HADITH_MIRRORS) {
     try {
       const response = await fetch(`${base}/${book.file}.min.json`);
       if (!response.ok) continue;
-      const entries = readSunan(await response.json(), book);
-      if (!entries.length) continue;
-      // Saving is best-effort and never blocks the answer.
-      void store?.put(key, new Response(JSON.stringify(entries), { headers: { "content-type": "application/json" } })).catch(() => undefined);
-      return entries;
+      const data = await response.json();
+      const entries = book.graded ? readSunan(data, book) : readHadithList(data).map((h) => ({ id: `${book.id}:${h.hadithnumber}`, label: `${book.title}، الحديث ${h.hadithnumber}`, text: h.text }));
+      if (entries.length) return entries;
     } catch {
       /* try the next address */
     }
@@ -602,19 +596,35 @@ async function loadSunanBook(book: (typeof SUNAN_BOOKS)[number]): Promise<Corpus
   return [];
 }
 
-let sunanReady: IndexedEntry[] = [];
-let sunanLoading: Promise<void> | null = null;
-const SUNAN_WAIT_MS = 8000;
+/** Kept in memory for this visit only: nothing is stored on the phone. A book that failed is asked for again. */
+const onlineBooks = new Map<string, IndexedEntry[]>();
+let onlineLoading: Promise<unknown> | null = null;
+const HADITH_WAIT_MS = 15000;
 
-/** The online collections if they arrive in time; a slow download finishes in the background for the next question. */
-async function sunanIndex(): Promise<IndexedEntry[]> {
-  if (sunanReady.length) return sunanReady;
-  if (typeof navigator !== "undefined" && navigator.onLine === false && typeof caches === "undefined") return [];
-  sunanLoading ??= Promise.all(SUNAN_BOOKS.map((book) => loadSunanBook(book).catch(() => [])))
-    .then((books) => { sunanReady = books.flat().map(indexEntry); })
-    .finally(() => { sunanLoading = null; });
-  await Promise.race([sunanLoading, new Promise((resolve) => setTimeout(resolve, SUNAN_WAIT_MS))]);
-  return sunanReady;
+/** Starts reading the online hadith books, so they are ready by the time a question is sent. */
+export function loadOnlineHadith(): Promise<unknown> {
+  // Earlier versions stored two of these books on the phone without being asked: free that space.
+  if (typeof caches !== "undefined") void caches.delete("illuminated-sunan-v1").catch(() => undefined);
+  onlineLoading ??= Promise.all(ONLINE_HADITH_BOOKS.filter((book) => !onlineBooks.has(book.id)).map(async (book) => {
+    const entries = await loadOnlineBook(book).catch(() => []);
+    const indexed: IndexedEntry[] = [];
+    for (let at = 0; at < entries.length; at += 500) {
+      indexed.push(...entries.slice(at, at + 500).map(indexHadith));
+      // Let the screen keep drawing while thousands of hadiths are prepared.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    if (indexed.length) onlineBooks.set(book.id, indexed);
+  })).finally(() => { onlineLoading = null; });
+  return onlineLoading;
+}
+
+/** The online collections that arrived in time; slower ones finish in the background for the next question. */
+async function onlineHadith(): Promise<IndexedEntry[]> {
+  if (onlineBooks.size < ONLINE_HADITH_BOOKS.length) {
+    await Promise.race([loadOnlineHadith(), new Promise((resolve) => setTimeout(resolve, HADITH_WAIT_MS))]);
+  }
+  // The Sahihs come first, so they win between equally fitting hadiths.
+  return ONLINE_HADITH_BOOKS.flatMap((book) => onlineBooks.get(book.id) ?? []);
 }
 
 /** Questions the sira and history books are opened for; rulings and worship are answered from fiqh. */
@@ -749,9 +759,9 @@ export async function askIlluminated(question: string, language: AppLanguage = q
   try {
     const { kind } = understandQuestion(normalizeArabic(trimmed));
     const openHistory = language === "ar" && HISTORY_KINDS.includes(kind);
-    const [index, sunan, titled] = await Promise.all([
+    const [index, online, titled] = await Promise.all([
       loadIndex(),
-      language === "ar" ? sunanIndex().catch(() => []) : [],
+      onlineHadith().catch(() => []),
       openHistory ? findHistoryChapters(trimmed).catch(() => []) : [],
     ]);
     // Beyond chapters named after the question: the places where the books mention it in passing.
@@ -762,7 +772,7 @@ export async function askIlluminated(question: string, language: AppLanguage = q
     const verseCoversAll = coversEveryWord(trimmed, index.quran);
     const person = personOf(trimmed);
     // A hadith is quoted only when it covers the question, not for one shared word.
-    const hadithPool = sunan.length ? [...index.hadith, ...sunan] : index.hadith;
+    const hadithPool = [...online, ...index.bundled];
     let hadith = searchCorpus(trimmed, hadithPool, kind === "ruling" || kind === "virtue" || kind === "how" ? 3 : 2, 0.75);
     // Nothing answers the whole question: the hadiths nearest to it are better than no answer.
     if (!verses.length && !hadith.length && !chapters.length) hadith = searchCorpus(trimmed, hadithPool, 2, 0.5);

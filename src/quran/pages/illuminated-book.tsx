@@ -7,7 +7,7 @@ import { ArrowRight, BookOpen, ChevronDown, Send, LoaderCircle, RotateCcw, Shiel
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/quran/components/ui/button";
 import { Textarea } from "@/quran/components/ui/textarea";
-import { askIlluminated } from "@/quran/lib/ask-illuminated";
+import { askIlluminated, loadOnlineHadith } from "@/quran/lib/ask-illuminated";
 import videoAsset from "@/assets/video/illuminated-book-v2.mp4.asset.json";
 import { questionLanguage } from "@/quran/lib/language";
 import { localizeReference } from "@/quran/lib/localized-content";
@@ -38,6 +38,7 @@ export default function IlluminatedBook() {
   const [adBusy, setAdBusy] = useState(false);
   const [adMsg, setAdMsg] = useState("");
   useEffect(() => { setCredits(loadCredits()); }, []);
+  useEffect(() => { void loadOnlineHadith().catch(() => undefined); }, []);
   const earning = useRef(false);
   async function earn(count: number) {
     if (!adsAvailable()) { setAdMsg(tr("الإعلانات تعمل داخل تطبيق الأندرويد فقط.")); return; }

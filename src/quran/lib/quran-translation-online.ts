@@ -1,13 +1,14 @@
 import type { ExtraLanguage } from "./language";
 
 /**
- * Quran meanings in the added languages are read from the internet so they do not add to the app's
- * download size. Every surah that was opened, or the whole translation when the user downloads it,
- * is kept on the phone and then works without internet.
+ * Quran meanings (English and the added languages) are read from the internet, so they do not add to
+ * the app's download size. They are kept on the phone only when the user presses the download button.
  */
 import { mirrorsOf } from "./mirror";
 const BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions";
-export const TRANSLATION_EDITION: Record<ExtraLanguage, string> = {
+export type TranslationLanguage = ExtraLanguage | "en";
+export const TRANSLATION_EDITION: Record<TranslationLanguage, string> = {
+  en: "eng-muhammadasad",
   fr: "fra-muhammadhamidul",
   de: "deu-frankbubenheima",
   ru: "rus-elmirkuliev",
@@ -15,7 +16,7 @@ export const TRANSLATION_EDITION: Record<ExtraLanguage, string> = {
 };
 const CACHE_NAME = "quran-translations-v1";
 export const TRANSLATION_EVENT = "quran-translation-updated";
-export const translationUrl = (language: ExtraLanguage, surah: number) => `${BASE}/${TRANSLATION_EDITION[language]}/${surah}.min.json`;
+export const translationUrl = (language: TranslationLanguage, surah: number) => `${BASE}/${TRANSLATION_EDITION[language]}/${surah}.min.json`;
 
 async function openCache(): Promise<Cache | null> {
   try { return typeof caches === "undefined" ? null : await caches.open(CACHE_NAME); } catch { return null; }
@@ -30,7 +31,7 @@ export function readTranslationVerses(data: unknown): string[] {
 }
 
 /** The same file on several addresses: the source sometimes refuses one file for a while, so the next address is tried. */
-export function translationMirrors(language: ExtraLanguage, surah: number): string[] {
+export function translationMirrors(language: TranslationLanguage, surah: number): string[] {
   const path = `${TRANSLATION_EDITION[language]}/${surah}`;
   return [
     `${BASE}/${path}.min.json`,
@@ -40,7 +41,7 @@ export function translationMirrors(language: ExtraLanguage, surah: number): stri
     ...mirrorsOf(`${BASE}/${path}.min.json`).slice(1),
   ];
 }
-async function fetchVerses(language: ExtraLanguage, surah: number, signal?: AbortSignal): Promise<string[]> {
+async function fetchVerses(language: TranslationLanguage, surah: number, signal?: AbortSignal): Promise<string[]> {
   for (const address of translationMirrors(language, surah)) {
     try {
       const response = await fetch(address, { signal });
@@ -57,7 +58,7 @@ async function fetchVerses(language: ExtraLanguage, surah: number, signal?: Abor
 const pending = new Map<string, Promise<string[]>>();
 
 /** Meanings of one surah: the saved copy first, the internet otherwise. Throws when neither is available. */
-export function loadOnlineTranslation(language: ExtraLanguage, surah: number, signal?: AbortSignal): Promise<string[]> {
+export function loadOnlineTranslation(language: TranslationLanguage, surah: number, signal?: AbortSignal): Promise<string[]> {
   const url = translationUrl(language, surah);
   const running = pending.get(url);
   if (running) return running;
@@ -69,11 +70,8 @@ export function loadOnlineTranslation(language: ExtraLanguage, surah: number, si
         const verses = readTranslationVerses(await saved.json());
         if (verses.length) return verses;
       }
-    } catch { /* a damaged copy is replaced below */ }
-    const verses = await fetchVerses(language, surah, signal);
-    // Saving is best-effort: a full or restricted storage must never block reading.
-    try { await cache?.put(url, new Response(JSON.stringify(verses), { headers: { "Content-Type": "application/json" } })); } catch { /* read online next time */ }
-    return verses;
+    } catch { /* a damaged copy is read again from the internet */ }
+    return fetchVerses(language, surah, signal);
   })();
   pending.set(url, job);
   void job.catch(() => undefined).then(() => pending.delete(url));
@@ -82,7 +80,7 @@ export function loadOnlineTranslation(language: ExtraLanguage, surah: number, si
 
 const SURAHS = 114;
 /** How many surahs of a translation are kept on the phone. */
-export async function savedTranslationCount(language: ExtraLanguage): Promise<number> {
+export async function savedTranslationCount(language: TranslationLanguage): Promise<number> {
   const cache = await openCache();
   if (!cache) return 0;
   try {
@@ -90,13 +88,13 @@ export async function savedTranslationCount(language: ExtraLanguage): Promise<nu
     return (await cache.keys()).filter(request => request.url.startsWith(prefix)).length;
   } catch { return 0; }
 }
-export const isTranslationSaved = async (language: ExtraLanguage) => (await savedTranslationCount(language)) >= SURAHS;
+export const isTranslationSaved = async (language: TranslationLanguage) => (await savedTranslationCount(language)) >= SURAHS;
 
 /** Whether this phone can keep the translation for use without internet. */
 export const canSaveTranslations = async () => (await openCache()) !== null;
 
 /** Downloads the whole translation so it works without internet; safe to stop and resume. */
-export async function downloadTranslation(language: ExtraLanguage, onProgress?: (percent: number) => void, signal?: AbortSignal) {
+export async function downloadTranslation(language: TranslationLanguage, onProgress?: (percent: number) => void, signal?: AbortSignal) {
   if (!(await openCache())) throw new Error("storage unavailable");
   let done = 0;
   const numbers = Array.from({ length: SURAHS }, (_, i) => i + 1);
@@ -104,7 +102,9 @@ export async function downloadTranslation(language: ExtraLanguage, onProgress?: 
   const worker = async () => {
     for (let n = numbers.shift(); n !== undefined; n = numbers.shift()) {
       if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      await loadOnlineTranslation(language, n, signal);
+      const verses = await loadOnlineTranslation(language, n, signal);
+      // Only this download writes to the phone; a full or restricted storage is reported below.
+      try { await (await openCache())?.put(translationUrl(language, n), new Response(JSON.stringify(verses), { headers: { "Content-Type": "application/json" } })); } catch { /* counted as not saved */ }
       done += 1;
       onProgress?.(Math.round((done / SURAHS) * 100));
     }
@@ -114,7 +114,7 @@ export async function downloadTranslation(language: ExtraLanguage, onProgress?: 
   window.dispatchEvent(new Event(TRANSLATION_EVENT));
 }
 
-export async function removeTranslation(language: ExtraLanguage) {
+export async function removeTranslation(language: TranslationLanguage) {
   const cache = await openCache();
   if (!cache) return;
   const prefix = `${BASE}/${TRANSLATION_EDITION[language]}/`;

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { loadEnglishSurah } from "@/quran/lib/english-quran";
 
 export interface Ayah {
   numberInSurah: number;
@@ -29,21 +30,16 @@ function withoutBasmala(text: string): string {
 async function fetchSurah(number: number): Promise<SurahData> {
   if (cache[number]) return cache[number];
   if (!pendingFetches[number]) {
-    pendingFetches[number] = Promise.all([
-      fetch(`/data/quran/quran-uthmani/${number}.json`).then((r) => {
+    pendingFetches[number] = fetch(`/data/quran/quran-uthmani/${number}.json`)
+      .then((r) => {
         if (!r.ok) throw new Error("Failed to fetch surah");
         return r.json();
-      }),
-      fetch(`/data/quran/en.asad/${number}.json`).then((r) => {
-        if (!r.ok) throw new Error("Failed to fetch translation");
-        return r.json();
-      }),
-    ])
-      .then(([arData, enData]) => {
-        const ayahs: Ayah[] = arData.data.ayahs.map((ayah: any, idx: number) => ({
+      })
+      .then((arData) => {
+        const ayahs: Ayah[] = arData.data.ayahs.map((ayah: any) => ({
           numberInSurah: ayah.numberInSurah,
           textAr: withoutBasmala(ayah.text),
-          textEn: enData.data.ayahs[idx].text,
+          textEn: "",
         }));
         const result: SurahData = {
           number: arData.data.number,
@@ -80,15 +76,24 @@ export function useSurah(number: number | string) {
     }
     setLoading(true);
     setSurah(null);
+    let active = true;
     fetchSurah(num)
       .then((data) => {
+        if (!active) return;
         setSurah(data);
         setLoading(false);
+        // The English meanings are online: the Arabic shows at once and they fill in when they arrive.
+        void loadEnglishSurah(num).then((english) => {
+          const full = { ...data, ayahs: data.ayahs.map((ayah, i) => ({ ...ayah, textEn: english.ayahs[i]?.text ?? "" })) };
+          cache[num] = full;
+          if (active) setSurah(full);
+        }).catch(() => undefined);
       })
       .catch((err) => {
         setError(err instanceof Error ? err : new Error("Unknown error"));
         setLoading(false);
       });
+    return () => { active = false; };
   }, [num]);
 
   return { surah, loading, error };

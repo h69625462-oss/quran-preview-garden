@@ -37,5 +37,5 @@ export async function localizeReference<T extends { id: string; label: string; t
   const [verses, tafsir] = await Promise.all([loadQuranTranslation(language, surahNumber), loadTafsirSurah(info.tafsir, surahNumber).catch(() => [])]);
   const meta = englishSurahs.find(s => s.number === surahNumber);
   const source = info.tafsirLabel.split(" · ")[0] ?? "";
-  return { ...reference, label: `${meta?.englishName ?? surahNumber} ${surahNumber}:${ayahNumber} — ${source}`, text: `${verses[ayahNumber - 1] ?? ""}\n\n${source}:\n${pickTafsir(tafsir, ayahNumber)}` };
+  return { ...reference, label: `${meta?.englishName ?? surahNumber} ${surahNumber}:${ayahNumber} — ${source}`, text: `${verses[ayahNumber - 1] ?? reference.text.split("\n")[0]}\n\n${source}:\n${pickTafsir(tafsir, ayahNumber)}` };
 }

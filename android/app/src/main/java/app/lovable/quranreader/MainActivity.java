@@ -38,6 +38,7 @@ public class MainActivity extends BridgeActivity {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
         registerPlugin(RecitationAssetsPlugin.class);
         registerPlugin(PrayerWidgetPlugin.class);
+        registerPlugin(DisplayTonePlugin.class);
         super.onCreate(savedInstanceState);
         preserveWebColors();
         // Phone back button returns to the previous page; it closes the app only from the first page.
@@ -123,6 +124,7 @@ public class MainActivity extends BridgeActivity {
         settings.setDisplayZoomControls(false);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(false);
+        DisplayTonePlugin.apply(this, webView);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             webView.setForceDarkAllowed(false);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
