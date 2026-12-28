@@ -37,7 +37,6 @@ use the editor.
 - Keep Android launcher icon and splash assets synchronized with the supplied brand artwork across all density variants, so the installed app matches the web startup experience.
 - Android builds (`CAPACITOR_BUILD=1`, via `cap:sync`) switch TanStack Start to SPA mode with a prerendered `index.html`, because the APK loads files offline and has no server; web builds stay server-rendered.
 - The AdMob app ID must live in `android/app/src/main/AndroidManifest.xml` (via `@string/admob_app_id`) as well as `capacitor.config.ts`, because Google Mobile Ads crashes at launch without the manifest entry.
-- Illuminated Book answers are composed on the device with no AI or server: `ask-illuminated.ts` ranks the bundled Quran/tafsir/hadith, then quotes matching excerpts from per-verse reference books on jsDelivr (`REFERENCE_BOOKS`); without internet it answers from the bundled texts alone, because the owner wants no dependency on Lovable or Gemini. `illuminated-question.ts` maps dialect words and detects the question kind, which picks the books and the answer's wording; Bukhari, Muslim and the sahih/hasan hadiths of the four Sunan are searched online and held in memory only.
 - Murattal and mujawwad stream from mp3quran (CBR 128 kbps, so the media element seeks exactly) and are cached only by a download button; no recitation audio is bundled.
 
 - Only the Forty Nawawi hadith book is bundled; other hadith, tafsir and translations are online, stored only by a download button (owner wants no unrequested downloads).
@@ -62,7 +61,6 @@ use the editor.
 - The Android home-screen widget reads prayer times the prayer page pushes through the `PrayerWidget` plugin (SharedPreferences) and re-schedules itself after each prayer.
 - Memorization reminders (ids 3, 4) are scheduled inside `applyReminders`, because it cancels and re-creates every pending notification.
 - The Arabic Quran is bundled, so reading it never needs internet.
-- Sira and history books for the Illuminated Book stay online (OpenITI on raw.githubusercontent, pinned to a commit): the app bundles only chapter titles, byte positions and a few telling words from each chapter's text (`public/data/history`, rebuilt by `scripts/build-history-index.py`) and reads one chapter with a Range request, because whole books are 3–35 MB; jsDelivr cannot be used here since it ranges over the compressed file.
 - The memorization plan is a home screen whose screens (memorize, review) open through the `/hifz` search params, so each has its own back step and the phone back button returns to the plan.
 - Online books (tafsir, hadith, translations, history) are fetched through `src/quran/lib/mirror.ts`, which retries the same path in the owner's fork (`MIRROR_OWNER`), so content survives if an upstream repository disappears.
 - Bundled videos are H.264 tagged BT.709 limited range, because untagged video lets each phone decoder guess the color matrix and shift the colors.
@@ -73,4 +71,3 @@ use the editor.
 - `android/app/build.gradle` fails the build when `assets/public` is older than `src/` (`checkWebBuildFresh`), because a skipped `cap:sync` silently ships an old web app.
 - Every ad request goes through `init()` in `ads.ts`, which asks Google's consent service (UMP) first and requests no ad unless it answers `canRequestAds`, because AdMob policy requires consent in Europe; Settings shows the privacy-options entry only when Google requires it.
 - The Android back callback re-enables itself after handing the press to the system, because Android 12+ keeps the activity alive in the background.
-- Illuminated Book answers counting questions about the Quran itself (verses, letters, words, surahs, one surah's verses) from `quran-facts.ts` before any search, because no verse states them and the search returned unrelated verses.

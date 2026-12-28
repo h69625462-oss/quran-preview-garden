@@ -114,14 +114,6 @@ export default function Home() {
         />
         <nav className="home-button-stack" aria-label={t("أقسام التطبيق")}>
           <Link href="/quran-english" className="home-image-button" data-testid="link-quran-english" aria-label="The Holy Quran in English">{language !== "ar" ? <span className="home-text-button"><BookOpen className="size-6 shrink-0 text-accent"/><span className="font-semibold text-primary">{LANGUAGE_INFO[language].quranTitle}</span></span> : <img src={buttonAsset("quran-english-new")} alt="The Holy Quran in English — Complete and written out" draggable={false} />}</Link>
-              <Link
-                href="/illuminated-book"
-                className="home-image-button"
-                data-testid="link-illuminated-book"
-                aria-label={t("الكتاب المضيئ")}
-              >
-                {language === "ar" ? <img src={buttonAsset("illuminated-book-new")} alt="الكتاب المضيئ — اسأل واعرف وتعلم" draggable={false} /> : <span className="home-text-button"><Sparkles className="size-6 shrink-0 text-accent"/><span className="font-semibold text-primary">{t("الكتاب المضيئ")}</span></span>}
-              </Link>
           {homeButtons.map((button, index) => {
             const Icon = icons[index] ?? BookOpen;
             return (

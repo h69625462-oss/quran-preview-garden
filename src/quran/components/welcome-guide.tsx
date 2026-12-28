@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Sparkles, Headphones, Languages, Compass, Clock } from "lucide-react";
+import { BookOpen, Headphones, Languages, Compass, Clock } from "lucide-react";
 import { useLanguage } from "@/quran/components/language-provider";
 
 const KEY = "welcome-guide-seen-v1";
 
 const features = [
   { icon: BookOpen, ar: ["القرآن المكتوب", "مصحف بالرسم العثماني، اضغط على أي آية لسماعها أو لتشغيل السورة كاملة، والشاشة تتحرك مع التلاوة، مع ترجمة إنجليزية لكل آية يمكن إظهارها أو إخفاؤها."], en: ["Written Quran", "Uthmani script. Tap any verse to hear it or play the whole surah; the page follows the recitation, with an optional English translation under each verse."] },
-  { icon: Sparkles, ar: ["الكتاب المضيء", "اسأل أي سؤال واحصل على إجابة مستندة إلى القرآن الكريم والسنة."], en: ["The Illuminated Book", "Ask any question and get an answer grounded in the Quran and Sunnah."] },
   { icon: Headphones, ar: ["القرآن المسموع", "تلاوات كاملة عبر الإنترنت، ويمكن تحميلها لتعمل بدونه."], en: ["Audio Quran", "Full recitations online; download them to listen offline."] },
   { icon: Languages, ar: ["القرآن بالإنجليزية", "ترجمة كاملة مكتوبة، ويمكنك تغيير لغة التطبيق من الإعدادات."], en: ["Quran in English", "A complete written translation. Change the app language from Settings."] },
   { icon: Clock, ar: ["الأذكار ومواقيت الصلاة", "أذكار وأدعية ومواقيت دقيقة مع تنبيهات."], en: ["Adhkar & prayer times", "Remembrances, duas and accurate prayer times with reminders."] },

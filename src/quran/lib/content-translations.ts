@@ -262,7 +262,7 @@ export const CONTENT_ENGLISH: Record<string, string> = {
   "الكبير المتعالي": "The Magnificent",
   "الكبير المتعالي الذي كل شيء دونه صغير، ولا تناله العقول بكنهه.": "The Great and Transcendent, without whom everything is small, and whose essence cannot be comprehended by minds.",
   "الكبير في ذاته وصفاته": "The Most Great",
-  "الكتاب المضيئ — اسأل واعرف وتعلم": "The Luminous Book — Ask, Know, and Learn",
+  
   "الكثير الإحسان": "The Beneficent",
   "الكثير الإحسان والبر بعباده، البرّ بأوليائه الذي يُوصل إليهم الخير.": "He is abundant in benevolence and kindness to His servants. He is benevolent to His friends to whom goodness is conveyed.",
   "الكريم": "Al-Karim",
@@ -557,7 +557,7 @@ export const CONTENT_ENGLISH: Record<string, string> = {
   "غرست نخلة في الجنة": "A palm tree is planted in Paradise",
   "غُفْرَانَكَ": "I seek Your forgiveness.",
   "فاتح أبواب الرحمة": "The Opener",
-  "فيديو الكتاب المضيئ": "Illuminated Book video",
+  
   "فُتحت لها أبواب السماء": "The gates of heaven were opened for these words",
   "ق": "E",
   "قبل الأكل — حديث شريف": "Before eating - an honorable hadith",

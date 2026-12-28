@@ -163,7 +163,7 @@ export async function onPageChange(path: string) {
   } catch { /* the loaded ad expired; the next page change loads a new one */ }
 }
 
-/* ── Rewarded video (Illuminated Book credits) ──────────────────────── */
+/* ── Rewarded video (quiz) ──────────────────────── */
 /**
  * Plays one rewarded video and waits until it is closed.
  * Resolves true only if Google reported the reward; closing early or a load failure resolves false.

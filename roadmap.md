@@ -68,3 +68,4 @@
 - [x] Point the Illuminated Book answer service and the privacy policy link at this project's published site.
 - [x] Old phone WebViews (before Chrome 108): sizes with dvh + var() no longer reset the property (home buttons grew to full width); checked in Chromium 101 against current. Colours are pixel-identical there, so the yellow tint on the Oppo Reno3 is still unexplained (display side).
 - [x] Illuminated Book: direct answers for counts of the Quran (verses, letters, words, surahs, parts, one surah); final colour pass on Chromium 101 for 17 pages, images carry no colour profiles.
+- [x] Remove the Illuminated Book completely.
